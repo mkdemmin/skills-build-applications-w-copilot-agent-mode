@@ -1,5 +1,4 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { getJson } from '../api/client.js';
 
 type ResourceState<T> =
   | { status: 'loading' }
@@ -9,7 +8,7 @@ type ResourceState<T> =
 type Props<T> = {
   title: string;
   description: string;
-  path: string;
+  loadData: () => Promise<T>;
   isEmpty: (data: T) => boolean;
   emptyMessage: string;
   renderData: (data: T) => ReactNode;
@@ -18,7 +17,7 @@ type Props<T> = {
 export function CapabilityCard<T>({
   title,
   description,
-  path,
+  loadData,
   isEmpty,
   emptyMessage,
   renderData,
@@ -28,7 +27,7 @@ export function CapabilityCard<T>({
   useEffect(() => {
     let active = true;
     setState({ status: 'loading' });
-    getJson<T>(path)
+    loadData()
       .then((data) => {
         if (active) setState({ status: 'loaded', data });
       })
@@ -41,7 +40,7 @@ export function CapabilityCard<T>({
     return () => {
       active = false;
     };
-  }, [path]);
+  }, [loadData]);
 
   return (
     <section className="card h-100" aria-labelledby="capability-title">
